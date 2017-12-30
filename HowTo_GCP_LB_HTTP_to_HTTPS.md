@@ -29,6 +29,7 @@ access_log /var/log/nginx/access.log gcp-lb-ext;
 ```
 
 **+**: it is easy, you do not need to do a lot of configurations
+
 **-**: on every client request nginx will check this condition and most of them will be already over https
 
 ## Cloud storage with static web site redirect http traffic to https
