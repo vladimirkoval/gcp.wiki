@@ -2,6 +2,8 @@
 
 When I've started using GCP after AWS I was very surprised that there no such a simple thing like redirect all http traffic to https on load balancer. If you try to google solution you will find one of the most popular answer on stackoverflow: https://serverfault.com/questions/862725/how-can-you-redirect-http-to-https-gcp-load-balancing and issue on google issue tracker where people praying to add this feature: https://issuetracker.google.com/issues/35904733. Also you can vote for this feature here: https://googlecloudplatform.uservoice.com/forums/302616-load-balancing/suggestions/31951531-allow-http-to-redirect-to-https-automatically. I will describe this solution and two other that I made up. And you can choose which one is a better fit for you.
 
+***
+
 ## Most popular redirect on backend web server
 ### Frontend
 To use Load Balancer with one IP address for http and https you should reserve external IP address. And use it in LB creation process. This helpful when you want to use one DNS record for http and https traffic -- it looks obvious, but not in GCP.
@@ -33,6 +35,8 @@ access_log /var/log/nginx/access.log gcp-lb-ext;
 **+**: it is easy, you do not need to do a lot of configurations
 
 **-**: on every client request nginx will check this condition and most of them will be already over https
+
+***
 
 ## Cloud storage with static web site redirect http traffic to https
 
@@ -81,6 +85,26 @@ For https traffic you should mostly the same things as in previous scenario. **B
 
 **-**: the redirect is static. in this redirect you will miss any URI in the link
 
+***
+
 ## Cloudflare free plan with automatic https rewrites
-### Frontend
-### Backend
+Configuration is absolutely similar as in the first solution. But rewrite http to https traffic and HSTS enables on cloudflare side. And you need only configure load balancer accepts http or https traffic from cloudflare. And there is the issue: clients real ip. Google Cloud Load Balancer do not provide any headers to backend with client real ip like `x-forwarded-for` 
+
+### Pluses & Minuses
+
+I haven't yet test this solution =) But I'll try it soon.
+
+https://www.cloudflare.com/integrations/google-cloud/
+
+
+***
+
+
+## Add your site to HSTS preloaded list
+
+When you have implemented any of this solution there is another one improvement that you can do -- add your site to the list of sites that are hardcoded into Chrome as being HTTPS only: https://hstspreload.org/
+
+## Best practices for implementing HTTPS
+* https://support.google.com/webmasters/answer/6073543?hl=en
+* https://www.ssllabs.com/projects/documentation/
+* https://wiki.mozilla.org/Security/Server_Side_TLS
