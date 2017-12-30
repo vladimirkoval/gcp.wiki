@@ -7,7 +7,7 @@ When I've started using GCP after AWS I was very surprised that there no such a 
 To use Load Balancer with one IP address for http and https you should reserve external IP address. And use it in LB creation process. This helpful when you want to use one DNS record for http and https traffic -- it looks obvious, but not in GCP.
 
 ### Backend
-The easiest way is add redirect on backend server. Most popular solution for nginx. GCP LB add header to every request so just add small check in site configuration
+The easiest way is to add a redirect on backend server. Most popular solution for nginx. GCP LB add header to every request so just add small check in site configuration
 `/etc/nginx/conf.d/default.conf`:
 ```
 if ($http_x_forwarded_proto = "http") { 
@@ -15,7 +15,7 @@ if ($http_x_forwarded_proto = "http") {
 }
 ```
 
-Also recommend add [HSTS](https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security) header:
+Also I will recommend to add [HSTS](https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security) header:
 
 ```add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;```
 
@@ -29,7 +29,7 @@ log_format gcp-lb-ext '$remote_addr - $remote_user [$time_local] '
                         '"$http_x_forwarded_proto"';
 access_log /var/log/nginx/access.log gcp-lb-ext;
 ```
-
+### Pluses & Minuses
 **+**: it is easy, you do not need to do a lot of configurations
 
 **-**: on every client request nginx will check this condition and most of them will be already over https
@@ -76,6 +76,10 @@ gsutil -m setmeta -h "Cache-Control:public, max-age=3600"  gs://example.com/inde
 
 For https traffic you should mostly the same things as in previous scenario. **But without redirect on backend**. Add HSTS header, add custom log format.
 
+### Pluses & Minuses
+**+**: http to https redirect will be incredible fast as it closer to the users than backends server
+
+**-**: the redirect is static. in this redirect you will miss any URI in the link
 
 ## Cloudflare free plan with automatic https rewrites
 ### Frontend
